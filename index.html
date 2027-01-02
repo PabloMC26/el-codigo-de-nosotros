@@ -55,7 +55,7 @@ const form = document.getElementById("unlock-form");
 const input = document.getElementById("passphrase");
 const button = document.getElementById("unlock-button");
 const error = document.getElementById("error");
-const COVER_FILE = "assets/cover.enc";
+const COVER_FILE = "cover.enc";
 
 async function deriveKey(password, salt) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
