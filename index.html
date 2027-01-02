@@ -55,7 +55,7 @@ const form = document.getElementById("unlock-form");
 const input = document.getElementById("passphrase");
 const button = document.getElementById("unlock-button");
 const error = document.getElementById("error");
-const FILES = ["assets/cover.enc.b64"];
+const COVER_FILE = "assets/cover.enc";
 
 async function deriveKey(password, salt) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
@@ -70,11 +70,9 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   button.textContent = "Abriendo nuestro rincón…";
   try {
-    const response = await fetch(FILES[0], { cache: "no-store" });
+    const response = await fetch(COVER_FILE, { cache: "no-store" });
     if (!response.ok) throw new Error("No se pudo cargar el recuerdo.");
-    const encoded = (await response.text()).trim();
-    const raw = atob(encoded);
-    const packed = Uint8Array.from(raw, ch => ch.charCodeAt(0));
+    const packed = new Uint8Array(await response.arrayBuffer());
     const salt = packed.slice(0, 16);
     const iv = packed.slice(16, 28);
     const ciphertext = packed.slice(28);
