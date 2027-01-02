@@ -1,3 +1,100 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f0e9"><meta name="description" content="Un pequeño rincón que he preparado para nosotros."><title>El código de nosotros ♥</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body><main><section class="hero"><div class="eyebrow"><span></span> UN LUGAR SOLO NUESTRO <span></span></div><h1>El código<br><em>de nosotros</em></h1><p class="intro">Hay cosas que no se explican.<br>Se sienten, se viven… y se guardan.</p><figure class="photo"><img src="assets/portada.webp" alt="Una fotografía de los dos juntos"><figcaption>Un instante nuestro. De tantos que quiero seguir coleccionando.</figcaption></figure><div class="welcome"><span class="tiny-heart">♥</span><p>Mi princesa,</p><h2>he preparado algo para ti.</h2><p class="welcome-copy">Cada día encontrarás aquí un pequeño detalle, una pista o un recuerdo. No hay prisa, ni respuestas incorrectas. Solo nosotros.</p><a class="start" href="#cada-dia">Descubrir nuestro pequeño secreto <span>↘</span></a></div><div class="bottom-note">HECHO CON AMOR, PARA TI · ENERO 2027</div></section><section class="daily" id="cada-dia"><div class="section-mark">01 / UN NUEVO COMIENZO</div><h2>Un día a la vez.<br><em>Contigo, siempre.</em></h2><p>Vuelve cada vez que quieras. Este rincón no se va a ninguna parte.</p><div class="coming">PRONTO, UNA NUEVA PISTA <span>♥</span></div></section></main></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e9">
+  <meta name="description" content="Un pequeño rincón que he preparado para nosotros.">
+  <title>El código de nosotros ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section class="gate" id="gate">
+      <div class="eyebrow"><span></span> UN LUGAR SOLO NUESTRO <span></span></div>
+      <div class="lock-heart">♥</div>
+      <h1>El código<br><em>de nosotros</em></h1>
+      <p class="gate-copy">Hay recuerdos que guardo para el mundo,<br>y otros que prefiero guardar contigo.</p>
+      <form id="unlock-form">
+        <label for="passphrase">Nuestra palabra secreta</label>
+        <input id="passphrase" type="password" autocomplete="off" placeholder="Escríbela aquí" required>
+        <button type="submit" id="unlock-button">Entrar en nuestro rincón <span>♡</span></button>
+        <p class="error" id="error" role="status" aria-live="polite"></p>
+      </form>
+      <div class="bottom-note">HECHO CON AMOR, PARA TI · ENERO 2027</div>
+    </section>
+    <section class="hero hidden" id="inside">
+      <div class="eyebrow"><span></span> UN LUGAR SOLO NUESTRO <span></span></div>
+      <h1>El código<br><em>de nosotros</em></h1>
+      <p class="intro">Hay cosas que no se explican.<br>Se sienten, se viven… y se guardan.</p>
+      <figure class="photo">
+        <img id="cover" alt="Una fotografía de los dos juntos">
+        <figcaption>Un instante nuestro. De tantos que quiero seguir coleccionando.</figcaption>
+      </figure>
+      <div class="welcome">
+        <span class="tiny-heart">♥</span>
+        <p>Mi princesa,</p>
+        <h2>he preparado algo para ti.</h2>
+        <p class="welcome-copy">Cada día encontrarás aquí un pequeño detalle, una pista o un recuerdo. No hay prisa, ni respuestas incorrectas. Solo nosotros.</p>
+        <a class="start" href="#cada-dia">Descubrir nuestro pequeño secreto <span>↘</span></a>
+      </div>
+      <div class="bottom-note">HECHO CON AMOR, PARA TI · ENERO 2027</div>
+    </section>
+    <section class="daily hidden" id="cada-dia">
+      <div class="section-mark">01 / UN NUEVO COMIENZO</div>
+      <h2>Un día a la vez.<br><em>Contigo, siempre.</em></h2>
+      <p>Vuelve cada vez que quieras. Este rincón no se va a ninguna parte.</p>
+      <div class="coming">PRONTO, UNA NUEVA PISTA <span>♥</span></div>
+    </section>
+  </main>
+<script>
+const form = document.getElementById("unlock-form");
+const input = document.getElementById("passphrase");
+const button = document.getElementById("unlock-button");
+const error = document.getElementById("error");
+const FILES = ["assets/cover.enc.b64"];
+
+async function deriveKey(password, salt) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 1000000, hash: "SHA-256" },
+    material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+  );
+}
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  error.textContent = "";
+  button.disabled = true;
+  button.textContent = "Abriendo nuestro rincón…";
+  try {
+    const response = await fetch(FILES[0], { cache: "no-store" });
+    if (!response.ok) throw new Error("No se pudo cargar el recuerdo.");
+    const encoded = (await response.text()).trim();
+    const raw = atob(encoded);
+    const packed = Uint8Array.from(raw, ch => ch.charCodeAt(0));
+    const salt = packed.slice(0, 16);
+    const iv = packed.slice(16, 28);
+    const ciphertext = packed.slice(28);
+    const key = await deriveKey(input.value, salt);
+    const clear = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv, additionalData: new TextEncoder().encode("el-codigo-de-nosotros-v2") },
+      key, ciphertext
+    );
+    document.getElementById("cover").src = URL.createObjectURL(new Blob([clear], { type: "image/webp" }));
+    document.getElementById("gate").classList.add("hidden");
+    document.getElementById("inside").classList.remove("hidden");
+    document.getElementById("cada-dia").classList.remove("hidden");
+  } catch (e) {
+    error.textContent = "Esa palabra no ha abierto todavía nuestro rincón. Prueba de nuevo, sin prisa. ♥";
+    input.select();
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Entrar en nuestro rincón <span>♡</span>';
+  }
+});
+</script>
+</body>
+</html>
